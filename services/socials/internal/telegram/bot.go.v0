@@ -1,0 +1,29 @@
+package telegram
+
+import (
+	"time"
+
+	tgbotapi "github.com/go-telegram-bot-api/telegram-bot-api/v5"
+)
+
+type Bot struct {
+	Username     string
+	api          *tgbotapi.BotAPI
+	editInterval time.Duration
+}
+
+func NewBot(token string, editInterval time.Duration) (*Bot, error) {
+	var api *tgbotapi.BotAPI
+	var err error
+
+	api, err = tgbotapi.NewBotAPI(token)
+	if err != nil {
+		return nil, err
+	}
+
+	return &Bot{
+		Username:     api.Self.UserName,
+		api:          api,
+		editInterval: editInterval,
+	}, nil
+}

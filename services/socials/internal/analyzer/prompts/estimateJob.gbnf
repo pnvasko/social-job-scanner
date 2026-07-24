@@ -1,0 +1,10 @@
+root ::= "{\"priority\": \"" prio "\", \"reason\": \"" str160 "\", \"matched_stack\": [" stack "], \"detected_role\": \"" str40 "\", \"detected_level\": \"" level "\", \"is_spam\": " bool "}"
+prio ::= "low" | "middle" | "high"
+level ::= "junior" | "middle" | "senior" | "lead" | "unknown"
+bool ::= "true" | "false"
+stack ::= (tech ("," ws tech){0,3})?
+tech ::= "\"go\"" | "\"python\"" | "\"vue\"" | "\"rust\""
+ws ::= " "?
+str160 ::= jchar{0,160}
+str40 ::= jchar{0,40}
+jchar ::= [^"\\] | "\\" ["\\/bfnrt]

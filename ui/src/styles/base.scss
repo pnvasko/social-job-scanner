@@ -1,0 +1,28 @@
+:root {
+  /* Brand */
+  --primary: #00A344;
+  --primary-hover: #008C3A;
+  --primary-active: #007832;
+  --primary-soft: #E8F7EE;
+
+  /* Neutral */
+  --text-primary: #33444C;
+  --text-secondary: #637178;
+  --text-muted: #8A959A;
+
+  --background: #F7F9F8;
+  --surface: #FFFFFF;
+  --border: #D8DFDC;
+  --border-hover: #AAB5B1;
+
+  /* States */
+  --focus-ring: rgba(0, 163, 68, 0.18);
+  --disabled-bg: #EEF1F0;
+  --disabled-text: #A4AEAA;
+  --error: #C43D3D;
+}
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+}

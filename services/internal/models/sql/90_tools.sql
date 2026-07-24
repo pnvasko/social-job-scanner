@@ -1,0 +1,3 @@
+-- CREATE UNIQUE INDEX IF NOT EXISTS idx_peers_username ON peers (username);
+-- DROP INDEX idx_peers_username;
+-- SELECT username, count(*) FROM peers GROUP BY username;

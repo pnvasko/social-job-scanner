@@ -1,0 +1,23 @@
+/* SCSS tokens over the CSS custom properties defined in base.scss (:root). */
+
+/* Brand */
+$primary: var(--primary);
+$primary-hover: var(--primary-hover);
+$primary-active: var(--primary-active);
+$primary-soft: var(--primary-soft);
+
+/* Neutral */
+$text-primary: var(--text-primary);
+$text-secondary: var(--text-secondary);
+$text-muted: var(--text-muted);
+
+$background: var(--background);
+$surface: var(--surface);
+$border: var(--border);
+$border-hover: var(--border-hover);
+
+/* States */
+$focus-ring: var(--focus-ring);
+$disabled-bg: var(--disabled-bg);
+$disabled-text: var(--disabled-text);
+$error: var(--error);

@@ -1,0 +1,16 @@
+# pnpm >= 11 reads settings from this file; the "pnpm" field in package.json is
+# ignored. No `packages:` key on purpose - this is a single project and the file
+# exists only to carry the dependency-build policy below.
+#
+# Every package with an install script must appear here, true or false, or pnpm
+# aborts with ERR_PNPM_IGNORED_BUILDS.
+allowBuilds:
+  # Required: esbuild's postinstall wires up the native binary vite shells out
+  # to during `vite build`.
+  esbuild: true
+
+  # Not needed to produce the bundle, and building them on alpine/musl is where
+  # native installs tend to break. Flip to true if something starts needing one.
+  '@parcel/watcher': false
+  sharp: false
+  workerd: false

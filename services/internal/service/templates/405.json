@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": 405,
+    "message": "Method Not Allowed",
+    "reason": "That the server knows the request method, but the target resource doesn't support this method."
+  }
+}

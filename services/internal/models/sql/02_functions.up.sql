@@ -1,0 +1,3 @@
+-- SQLite has no stored functions or procedures. Derived objects that depend on
+-- tables (triggers, the messages FTS index) live in 50_triggers.up.sql, which
+-- must run after all table migrations.
