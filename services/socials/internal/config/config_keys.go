@@ -6,6 +6,8 @@ const (
 	McpServerUrl                   config.Key = "mcp.server.url"
 	LlamaServerPath                config.Key = "llama.server.path"
 	LlamaModelPath                 config.Key = "llama.model.path"
+	LlamaMMProjPath                config.Key = "llama.mmproj.path"
+	GPULayers                      config.Key = "gpu.layers"
 	OpenAiApiKey                   config.Key = "openai.api.key"
 	OpenAiModel                    config.Key = "openai.api.model"
 	DataPath                       config.Key = "data.path"

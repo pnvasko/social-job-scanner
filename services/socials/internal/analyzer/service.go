@@ -142,21 +142,69 @@ func (a *Analyzer) startLlama() error {
 	// assume 2 logical cpus per core
 	threads := max(runtime.NumCPU()/2, 1)
 
-	// llama-server binds a unix socket when --host ends with .sock
-	args := []string{
-		"-m", a.config.LlamaModelPath,
-		"--alias", "qwen",
-		"--host", a.socketPath,
-		"-ngl", "0",
-		"-t", strconv.Itoa(threads),
-		"-tb", strconv.Itoa(threads),
-		"-c", "4096",
-		"-np", "1",
-		"--reasoning-format", "none",
-		"--reasoning-budget", "0",
-		// qwen3-family templates only disable thinking via this kwarg;
-		// --reasoning-budget alone does not stop the <think> block
-		"--chat-template-kwargs", `{"enable_thinking":false}`,
+	// CPU. llama-server binds a unix socket when --host ends with .sock
+	var args []string
+
+	if a.config.GPULayers == 0 {
+		args = []string{
+			"-m", a.config.LlamaModelPath,
+			"--alias", "qwen",
+			"--host", a.socketPath,
+			"-ngl", "0",
+			"-t", strconv.Itoa(threads),
+			"-tb", strconv.Itoa(threads),
+			"-c", "4096",
+			"-np", "1",
+			"--reasoning-format", "none",
+			"--reasoning-budget", "0",
+			// qwen3-family templates only disable thinking via this kwarg;
+			// --reasoning-budget alone does not stop the <think> block
+			"--chat-template-kwargs", `{"enable_thinking":false}`,
+		}
+		a.logger.Ctx(a.ctx).Sugar().Infof("local model start on CPU.")
+	} else {
+		// GPU
+		args = []string{
+			"-m", a.config.LlamaModelPath,
+			"--alias", "qwen",
+			"--host", a.socketPath,
+
+			// --- offload ---
+			"-ngl", strconv.Itoa(a.config.GPULayers), // 99 on the 3060; 0 = pure CPU
+			"-t", strconv.Itoa(threads),
+			"-tb", strconv.Itoa(threads),
+
+			// --- context ---
+			"-c", "32768",
+			"-np", "1",
+			"--cache-reuse", "256", // prefix reuse across agent turns
+
+			// --- template / reasoning ---
+			// --jinja is mandatory: without it the GGUF's own template is not used,
+			// --chat-template-kwargs is a no-op, and tool calls won't be parsed.
+			"--jinja",
+			"--reasoning-format", "none",
+			"--reasoning-budget", "0",
+			// Qwen3.5 Small (0.8B–9B) ships with thinking off by default,
+			// but pin it explicitly — the medium/large variants default the other way.
+			"--chat-template-kwargs", `{"enable_thinking":false}`,
+
+			// --- sampling defaults (llama-server's defaults are wrong for Qwen3.5) ---
+			"--temp", "0.7",
+			"--top-p", "0.8",
+			"--top-k", "20",
+			"--min-p", "0.0",
+			"--repeat-penalty", "1.0",
+		}
+		a.logger.Ctx(a.ctx).Sugar().Infof("local model start on GPU.")
+	}
+
+	if a.config.LlamaMMProjPath != "" {
+		args = append(args, "--mmproj", a.config.LlamaMMProjPath) // vision; text-only without it
+	}
+
+	if a.config.GPULayers > 0 {
+		args = append(args, "-fa", "on")
 	}
 
 	a.execCmd = exec.Command(a.config.LlamaServerPath, args...)

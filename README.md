@@ -54,7 +54,7 @@ Docker, Compose, or a reverse proxy.
 
 - Go 1.26 or newer
 - Node.js 24 or newer
-- pnpm 11.13.0 (the version pinned in `ui/package.json`)
+- pnpm 11.18.0 (the version pinned in `ui/package.json`)
 - A host-compatible `llama-server` binary
 - A GGUF model; `iac/download_models.sh` downloads the currently expected model
 - Google Chrome (the MCP web-page service starts it automatically)
@@ -66,6 +66,37 @@ To build llama.cpp for the host, run:
 ```
 
 By default, that installs `llama-server` under `~/.local/bin`.
+
+### GPU build (NVIDIA / CUDA)
+
+The default build is **CPU-only**. On a CPU-only binary, `TD_GPU_LAYERS`
+(`-ngl`) is silently ignored and large models load entirely on the CPU — which
+can look like a hang. Building the CUDA backend requires the **CUDA toolkit
+(`nvcc`)**, not just the driver:
+
+```sh
+nvcc --version                 # if this fails, install the toolkit first,
+                               # e.g. `sudo apt install nvidia-cuda-toolkit`
+CUDA=on ./iac/llama_cpp.sh     # `auto` (the default) also builds CUDA when nvcc is found
+```
+
+The script prints the visible GPU devices after installing. Verify your card is
+listed, then enable offload in `.env`:
+
+```text
+TD_GPU_LAYERS=99                       # layers to offload; 99 = all, 0 = CPU
+TD_LLAMA_MMPROJ_PATH=/path/to/mmproj   # optional; only for vision models
+```
+
+```sh
+llama-server --list-devices            # confirm the GPU is detected
+```
+
+**VRAM budget.** Model weights + the F16 `mmproj` (if set) + the KV cache must
+fit in VRAM. If the model fails to load on the GPU, drop `TD_LLAMA_MMPROJ_PATH`
+(job classification is text-only), use a smaller/lower-quant model, or lower
+`TD_GPU_LAYERS`. As a reference, a 9B Q5 model with a 32k context is tight on a
+12 GB card.
 
 ## Configuration
 

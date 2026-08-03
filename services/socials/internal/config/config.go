@@ -40,6 +40,9 @@ type TelegramServiceConfig struct {
 
 	LlamaServerPath string
 	LlamaModelPath  string
+	LlamaMMProjPath string
+
+	GPULayers int
 }
 
 func GetTracerName(name string) string {
@@ -79,6 +82,9 @@ func NewTelegramServiceConfig(ctx context.Context, serviceName, serviceVersion s
 	if err != nil {
 		return nil, fmt.Errorf("error get llama model path [%s]", err.Error())
 	}
+
+	cfg.LlamaMMProjPath = cfg.getLlamaMMProjPath()
+	cfg.GPULayers = cfg.getGPULayers()
 
 	cfg.OpenAiApiKey, err = cfg.getOpenAiApiKey()
 	if err != nil {
@@ -193,6 +199,25 @@ func (cfg *TelegramServiceConfig) getLlamaModelPath() (string, error) {
 	}
 
 	return "", errors.New("failed get llama model path")
+}
+
+func (cfg *TelegramServiceConfig) getLlamaMMProjPath() string {
+	if cfg.Koanf.Exists(LlamaMMProjPath) {
+		t := cfg.Koanf.String(LlamaMMProjPath)
+		if t != "" {
+			return t
+		}
+	}
+
+	return ""
+}
+
+func (cfg *TelegramServiceConfig) getGPULayers() int {
+	if cfg.Koanf.Exists(GPULayers) {
+		return cfg.Koanf.Int(GPULayers)
+	}
+
+	return 0
 }
 
 func (cfg *TelegramServiceConfig) getOpenAiApiKey() (string, error) {

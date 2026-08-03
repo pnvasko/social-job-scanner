@@ -111,3 +111,5 @@ https://t.me/workingincrypto
 https://t.me/young_june
 https://t.me/youritjob
 https://t.me/zarubezhom_jobs
+https://t.me/referralmaiya
+https://t.me/jsgurujobs

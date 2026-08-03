@@ -53,6 +53,12 @@ func NewBot(ctx context.Context, cfg *config.TelegramServiceConfig, cmd chan *Ac
 	opts := []bot.Option{
 		bot.WithMiddlewares(validateMessageUserIDMiddleware(cfg, logger)),
 		bot.WithDefaultHandler(defaultHandler(logger)),
+		// Skip the getMe token check on init: it's a direct api.telegram.org
+		// call that blocks (and fails) startup when the Bot API is slow or
+		// unreachable (e.g. geo-blocked). The bot validates lazily once polling
+		// starts, so a bad token or outage degrades this one component instead
+		// of taking the whole service down.
+		bot.WithSkipGetMe(),
 	}
 
 	var err error
